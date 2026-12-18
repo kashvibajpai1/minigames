@@ -1,0 +1,440 @@
+@import "tailwindcss";
+
+/*
+  The booth's design tokens.
+
+  Everything visual in this project resolves to one of these values. A colour that is not here does
+  not belong in a component, because the booth has to read from two metres away on a stranger's
+  laptop and that only stays true if the palette stays small.
+*/
+@theme {
+  --color-void: #0a0611;
+  --color-plum: #150e26;
+  --color-plum-lit: #1e1433;
+  --color-line: #3c2a5e;
+
+  --color-magenta: #ff3d8b;
+  --color-magenta-soft: #ff8ac2;
+  --color-cyan: #35e6ff;
+  --color-lime: #8dff6b;
+  --color-gold: #ffd166;
+
+  --color-ink: #f6efff;
+  --color-muted: #bda9dd;
+
+  --font-display: var(--font-press-start), ui-monospace, monospace;
+  --font-body: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+/*
+  The page ground: a dark plum field, a perspective grid low on the screen, and a scanline wash over
+  the top of everything. All three are painted with gradients rather than images so the whole look
+  costs no download and stays sharp at any size.
+*/
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(255, 61, 139, 0.22), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 15% 0%, rgba(53, 230, 255, 0.1), transparent 70%),
+      repeating-linear-gradient(
+        to right,
+        rgba(255, 61, 139, 0.12) 0 1px,
+        transparent 1px 64px
+      ),
+      repeating-linear-gradient(
+        to bottom,
+        rgba(255, 61, 139, 0.12) 0 1px,
+        transparent 1px 64px
+      );
+    mask-image: linear-gradient(to bottom, transparent 45%, black 100%);
+  }
+
+  /* the crt wash, kept faint enough to read small text through */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0.16) 0 1px,
+      transparent 1px 3px
+    );
+    opacity: 0.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.5;
+  }
+
+  /* a visible keyboard focus ring everywhere, because a booth queue includes people who cannot use a
+     trackpad and a focus ring is the only thing telling them where they are */
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-magenta);
+    color: var(--color-void);
+  }
+}
+
+@layer components {
+  /*
+    A Y2K window: a hard bordered slab with a solid drop shadow and no blur, which is what makes it
+    read as pixel art rather than as a modern card.
+  */
+  .panel {
+    background: var(--color-plum);
+    border: 2px solid var(--color-line);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .panel-lit {
+    border-color: var(--color-magenta);
+    box-shadow: 4px 4px 0 rgba(255, 61, 139, 0.25);
+  }
+
+  /* the title bar those windows wear, straight off the reference sheet */
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    background: var(--color-plum-lit);
+    border-bottom: 2px solid var(--color-line);
+    padding: 0.7rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  /*
+    Buttons are deliberately large. A person plays this standing up, in a queue, on somebody else's
+    trackpad, so every target is well past the size a finger or a hurried cursor needs.
+  */
+  .btn {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    min-height: 48px;
+    padding: 0 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-magenta);
+    background: transparent;
+    color: var(--color-magenta-soft);
+    cursor: pointer;
+    transition:
+      transform 90ms ease-out,
+      background-color 120ms ease-out,
+      color 120ms ease-out;
+  }
+
+  .btn:hover {
+    background: var(--color-magenta);
+    color: var(--color-void);
+  }
+
+  /* the press itself moves the button onto its own shadow, which is the whole arcade feel */
+  .btn:active {
+    transform: translate(2px, 2px);
+  }
+
+  .btn-primary {
+    background: var(--color-magenta);
+    color: var(--color-void);
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .btn-primary:hover {
+    background: var(--color-magenta-soft);
+    color: var(--color-void);
+  }
+
+  .btn-ghost {
+    border-color: var(--color-line);
+    color: var(--color-ink);
+  }
+
+  .btn-ghost:hover {
+    background: var(--color-plum-lit);
+    color: var(--color-cyan);
+    border-color: var(--color-cyan);
+  }
+
+  .field {
+    font-family: var(--font-body);
+    background: var(--color-void);
+    border: 2px solid var(--color-line);
+    color: var(--color-ink);
+    min-height: 48px;
+    padding: 0 0.9rem;
+  }
+
+  .field:focus {
+    border-color: var(--color-cyan);
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+    opacity: 0.7;
+  }
+
+  /*
+    The cabinet bezel around a running game. The canvas inside is a fixed 960 by 540, so it is scaled
+    by width here and pixel snapped, which keeps a laptop at any resolution from blurring the art.
+  */
+  .cabinet {
+    background: #000;
+    box-shadow:
+      0 0 0 6px var(--color-plum),
+      0 0 34px rgba(255, 61, 139, 0.3),
+      6px 6px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  .cabinet canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  /*
+    The machine a game is played inside, which is one piece of pixel art rather than a stack of divs.
+
+    The art is 4:3 with its screen opening cut out of the middle, and the four numbers below say where
+    that opening is as a percentage of the art. They are variables rather than fixed values because
+    the art is the thing that decides them: crop the cabinet differently and you retune four numbers
+    here instead of editing a component. The defaults match the spec in `docs/midjourney-prompts.md`,
+    which is a 1600 by 1200 cabinet whose screen is a centred 1200 by 675.
+
+    Until that file exists the background simply does not paint and what is left is a dark machine
+    with a lit screen, which is unglamorous but entirely playable.
+  */
+  .machine {
+    /*
+      All eight numbers are measured off the art rather than chosen. The screen came from diffing
+      cabinet.png against cabinet-reference.png, which isolates exactly where the game was composited,
+      and the marquee panel from finding the wide dark rect above it. The screen is then grown by
+      about two percent around its own centre, which the black lip below happily covers.
+    */
+    /*
+      The art is 1200 by 1309, but its last eighty pixels are an unlit base that reads as a gap under
+      the machine, so the box is 1200 by 1230 and the art is cropped from the bottom rather than
+      letterboxed. Every vertical percentage below is therefore a position in the art divided by 1230
+      and not by 1309, which is the one thing to remember if the crop ever changes again.
+    */
+    --screen-left: 21.83%;
+    --screen-top: 38.05%;
+    --screen-width: 59.25%;
+    --screen-height: 33.33%;
+
+    --marquee-left: 22.33%;
+    --marquee-top: 13.5%;
+    --marquee-width: 65.33%;
+    --marquee-height: 10%;
+
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1200 / 1230;
+    /*
+      No `overflow: hidden` here on purpose. `object-fit` already crops the art inside its own element,
+      and clipping the box as well would cut the outline and the shadow off at the machine's edges,
+      which is exactly where they need to be visible.
+    */
+    /* everything set into the art sizes in cqw, so it scales with the machine and never off it */
+    container-type: inline-size;
+  }
+
+  /* the cabinet art itself, drawn by next/image and never smoothed on the way up */
+  .machine-art {
+    /* anchored to the top so the crop takes the dead base off the bottom and distorts nothing */
+    object-fit: cover;
+    object-position: top center;
+    image-rendering: pixelated;
+    user-select: none;
+    pointer-events: none;
+    /*
+      A thick outline traced round the art's own silhouette, plus the light it throws on the page.
+      `drop-shadow` follows the shape rather than the box, which is what a `box-shadow` cannot do and
+      the reason the cabinet's angled sides get an even edge instead of a rectangle behind them.
+      Stacking four hard offsets is how you draw a thick outline with a tool that only draws shadows.
+    */
+    filter: drop-shadow(3px 0 0 #050810) drop-shadow(-3px 0 0 #050810)
+      drop-shadow(0 3px 0 #050810) drop-shadow(0 -3px 0 #050810)
+      drop-shadow(0 18px 26px rgba(0, 0, 0, 0.75))
+      drop-shadow(0 0 45px rgba(255, 61, 139, 0.35));
+  }
+
+  /*
+    The screen opening, which the art makes very nearly 16:9 already. The canvas is fitted by width
+    and centred, so the few pixels left over sit as an even band above and below rather than as a
+    stretch, which is why the canvas is never scaled to fill.
+  */
+  .machine-screen {
+    position: absolute;
+    left: var(--screen-left);
+    top: var(--screen-top);
+    width: var(--screen-width);
+    height: var(--screen-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    /*
+      A hard black lip around the glass, drawn outside the box so it overlaps the painted bezel and
+      the two read as one moulding. It is a shadow with no blur rather than a border, because a border
+      would take up space inside the rect and push the canvas off the alignment measured from the art.
+    */
+    box-shadow: 0 0 0 var(--screen-outline, 8px) #04010a;
+  }
+
+  .machine-screen > * {
+    width: 100%;
+  }
+
+  .machine-screen canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  /*
+    The blank marquee panel the art leaves empty, which carries the game's name, what it is, and the
+    way back. It sits exactly on the painted panel, so everything inside it is measured in cqw and
+    shrinks with the machine rather than spilling off the art on a narrow screen.
+  */
+  .machine-marquee {
+    position: absolute;
+    left: var(--marquee-left);
+    top: var(--marquee-top);
+    width: var(--marquee-width);
+    height: var(--marquee-height);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5cqw;
+    /*
+      The left padding is what the back button occupies. Reserving it here rather than letting the
+      button float over the title is the difference between a layout and a collision: a long game name
+      centres inside what is left, instead of running underneath the button.
+    */
+    padding: 0 9cqw 0 12cqw;
+    text-align: center;
+  }
+
+  /* the title, given the lit sign treatment the rest of the site uses for a heading */
+  .machine-marquee h1 {
+    font-size: 2cqw;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* the pair of hairlines either side of the title, which is what makes it read as a sign */
+  .machine-marquee h1::before,
+  .machine-marquee h1::after {
+    content: "";
+    display: inline-block;
+    width: 2.5cqw;
+    height: 0.2cqw;
+    vertical-align: middle;
+    margin: 0 1cqw;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .machine-marquee p {
+    font-size: 1.1cqw;
+    line-height: 1.35;
+  }
+
+  /*
+    The way out, parked at the left end of the marquee.
+
+    Its height is capped as a share of the marquee rather than set in its own units, because the band
+    it sits in is a fixed part of the artwork and a button that grows past it lands on the painted
+    frame. `min-height` is reset to zero first, since the shared `.btn` sets a floor in pixels that
+    would otherwise win over any percentage put here.
+  */
+  .machine-marquee a {
+    position: absolute;
+    left: 2.5cqw;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8cqw;
+    min-height: 0;
+    height: 55%;
+    max-width: 10cqw;
+    padding: 0 1cqw;
+    border-width: 0.14cqw;
+    white-space: nowrap;
+  }
+
+  .machine-marquee a:active {
+    transform: translateY(-50%) translate(2px, 2px);
+  }
+
+  .neon {
+    text-shadow:
+      0 0 6px rgba(255, 61, 139, 0.65),
+      0 0 22px rgba(255, 61, 139, 0.35);
+  }
+
+  .neon-cyan {
+    text-shadow:
+      0 0 6px rgba(53, 230, 255, 0.6),
+      0 0 20px rgba(53, 230, 255, 0.3);
+  }
+
+  /* the small pixel labels that caption everything on the reference sheets */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    color: var(--color-cyan);
+  }
+}
+
+/*
+  Nothing here animates for its own sake, but the blinking status dot and the smooth scrolling are
+  both motion, and somebody in the queue may have asked their machine not to do that.
+*/
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
