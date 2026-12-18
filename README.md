@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WIT Minigames
 
-## Getting Started
+Four browser minigames built with Phaser on Next.js for an NTU Women in Tech
+welcome-week booth. Each one teaches a CS concept by making you play it, runs
+a hard-capped ~60 second round, and posts a single comparable score to a
+shared, Mongo-backed leaderboard.
 
-First, run the development server:
+| Game | Route | What you're actually doing |
+| --- | --- | --- |
+| Cache Money | `/cache-money` | Keep the right blocks loaded in a few cache lines before the program asks for them — a real cache's hit/miss logic, played against the clock. |
+| Merge Conflict! | `/merge-conflict` | Pick the correct side of a merge conflict (or recognize neither side is right) before time runs out. |
+| Big-O Race | `/big-o-race` | Predict which complexity class wins a race, then watch it run — no constant factors, so the asymptotically faster class always wins, at any input size. |
+| Sort Rush | `/sort-rush` | Sort a face-down shelf by comparing and swapping, same as an algorithm would, racing a real sorting algorithm doing the same thing. |
+
+## How it's built
+
+- **Game logic is separated from rendering.** Each game's rules, scoring, and
+  session state live in plain, synchronous TypeScript (`lib/games/<game>/logic.ts`,
+  `session.ts`) with zero dependency on Phaser or the DOM — the Phaser scene
+  (`scene.ts`) is a thin layer that just draws it. That's what makes 196 unit
+  tests possible without a browser.
+- **One registry, one source of truth.** `lib/games/registry.ts` is the only
+  place a new game gets wired in — navigation, scene loading, and score
+  validation all read from it, and each game is dynamically imported so Phaser
+  is never part of the initial page load.
+- **A booth gate, not a login.** `middleware.ts` locks every route (pages and
+  API alike) behind a single shared code handed out at the booth — enough to
+  stop a public URL's leaderboard from being filled from off-site, without
+  pretending to be real authentication. It fails open in local dev and fails
+  closed in production if the code env var is ever missing.
+- **Shared leaderboard**, backed by MongoDB (`lib/scores/`), with per-game
+  validation against the registry so a malformed or unknown game ID can't
+  poison the board.
+
+## Setup
 
 ```bash
-npm run dev
-# or
+yarn install
+cp .env.example .env.local   # fill in MONGODB_URI; BOOTH_CODE can stay empty for local dev
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Testing
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+yarn test
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+196 tests covering game logic, scoring, session state, and the leaderboard —
+no browser required.
 
-## Learn More
+## Build
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+yarn build
+```
